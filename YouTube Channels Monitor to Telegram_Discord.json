@@ -1,0 +1,240 @@
+{
+  "name": "YouTube Channels Monitor to Telegram/Discord",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "4ade5089-e04f-401f-ac0e-85ac1b2d1429",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -928,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  let videoId = '';\n  \n  // Try multiple ways to get the video ID\n  if (typeof item.json.id === 'string') {\n    videoId = item.json.id;\n  } else if (item.json.id && typeof item.json.id === 'object') {\n    if (item.json.id.videoId) {\n      videoId = item.json.id.videoId;\n    } else if (item.json.id.kind === 'youtube#video') {\n      videoId = item.json.id.videoId || '';\n    }\n  }\n  \n  // Fallback: try to get from snippet\n  if (!videoId && item.json.snippet && item.json.snippet.resourceId) {\n    videoId = item.json.snippet.resourceId.videoId;\n  }\n  \n  return {\n    json: {\n      videoId: videoId,\n      title: item.json.snippet.title,\n      channelTitle: item.json.snippet.channelTitle,\n      publishedAt: item.json.snippet.publishedAt,\n      thumbnailUrl: item.json.snippet.thumbnails.high.url,\n      videoUrl: 'https://www.youtube.com/watch?v=' + videoId\n    }\n  };\n});"
+      },
+      "id": "9f5c03a1-b7eb-4fd2-b250-29a57fce6b2d",
+      "name": "Filter Recent Videos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🎥 **New YouTube Video!**\n\n**{{ $json.title }}**\n\n📺 Channel: {{ $json.channelTitle }}\n📅 {{ $json.publishedAt }}\n\n🔗 {{ $json.videoUrl }}",
+        "options": {}
+      },
+      "id": "3fe472be-ef1a-4cb3-925e-0188e8db6871",
+      "name": "Send to Discord",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        -32
+      ],
+      "webhookId": "3f310438-eb7d-406f-97fc-4890b4457676",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "1JvkmHANFd5kRrmb",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "limit": 3,
+        "filters": {
+          "channelId": "UCEXGDNclv3n1DDvBVyxjNSA"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -80
+      ],
+      "id": "08bf9bc8-e2c0-4beb-9a48-098e71dd9d8a",
+      "name": "CHANNELS TV",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "EfyxMto3FeBPo9TX",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "limit": 3,
+        "filters": {
+          "channelId": "UC16niRr50-MSBwiO3YDb3RA"
+        },
+        "options": {}
+      },
+      "id": "1c749788-fc4a-4f4b-b3a8-1c45fef2eca5",
+      "name": "BBC WORLD",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        112
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "EfyxMto3FeBPo9TX",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "limit": 3,
+        "filters": {
+          "channelId": "UCupvZG-5ko_eiXAupbDfxWw"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        304
+      ],
+      "id": "0b45fd6d-fa30-49d8-8882-3176f92df37f",
+      "name": "CNN",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "EfyxMto3FeBPo9TX",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7094613122",
+        "text": "=🎥 *New YouTube Video!*  *{{ $json.title }}*  📺 Channel: {{ $json.channelTitle }} ⏰ Published: {{ $json.publishedAt }}  🔗 [Watch Now]({{ $json.videoUrl }})",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        224
+      ],
+      "id": "f381414e-2536-4004-a853-ab9bbeab27e3",
+      "name": "Send a text message",
+      "webhookId": "22e6c005-f2a7-4289-a84c-5d79cf551954",
+      "credentials": {
+        "telegramApi": {
+          "id": "pvIVI3yjPEIZxNNf",
+          "name": "Youtube Monitor Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "BBC WORLD",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CNN",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CHANNELS TV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Recent Videos": {
+      "main": [
+        [
+          {
+            "node": "Send to Discord",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CHANNELS TV": {
+      "main": [
+        [
+          {
+            "node": "Filter Recent Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BBC WORLD": {
+      "main": [
+        [
+          {
+            "node": "Filter Recent Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CNN": {
+      "main": [
+        [
+          {
+            "node": "Filter Recent Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6199a562-8249-40c7-8e66-72d86b77693c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00755efcf4b1c6c4e5b62f9a6696f3e5c183eae1d33043d716fcea8a69df9346"
+  },
+  "id": "48i46H0VG7srfx4r",
+  "tags": []
+}
